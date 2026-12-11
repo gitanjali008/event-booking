@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
-import { createUserWithToken, daysFromNow, eventInput, resetDatabase } from './helpers';
+import { createEvent, createUserWithToken, daysFromNow, eventInput, resetDatabase } from './helpers';
 
 const app = createApp();
 let adminToken: string;
@@ -78,5 +78,84 @@ describe('POST /api/events', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error).toEqual(expect.any(String));
+  });
+});
+
+describe('GET /api/events', () => {
+  it('lists only upcoming events, soonest first', async () => {
+    await createEvent({ name: 'Later', startsAt: daysFromNow(20) });
+    await createEvent({ name: 'Past', startsAt: daysFromNow(-2) });
+    await createEvent({ name: 'Sooner', startsAt: daysFromNow(3) });
+
+    const res = await request(app).get('/api/events').set('Authorization', `Bearer ${userToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.map((event: { name: string }) => event.name)).toEqual(['Sooner', 'Later']);
+  });
+
+  it('requires a login token', async () => {
+    const res = await request(app).get('/api/events');
+
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('GET /api/events/search', () => {
+  beforeEach(async () => {
+    await createEvent({ name: 'Coldplay Live', venue: 'DY Patil Stadium', category: 'concert', price: 4000, startsAt: daysFromNow(5) });
+    await createEvent({ name: 'React India', venue: 'Goa Convention Hall', category: 'conference', price: 1500, startsAt: daysFromNow(15) });
+    await createEvent({ name: 'IPL Final', venue: 'Chinnaswamy Stadium', category: 'sports', price: 2500, startsAt: daysFromNow(25) });
+  });
+
+  async function search(query: Record<string, string>): Promise<string[]> {
+    const res = await request(app).get('/api/events/search').query(query).set('Authorization', `Bearer ${userToken}`);
+    expect(res.status).toBe(200);
+    return res.body.map((event: { name: string }) => event.name);
+  }
+
+  it('finds events by part of the name, ignoring case', async () => {
+    expect(await search({ name: 'coldplay' })).toEqual(['Coldplay Live']);
+  });
+
+  it('finds events by venue', async () => {
+    expect(await search({ venue: 'stadium' })).toEqual(['Coldplay Live', 'IPL Final']);
+  });
+
+  it('finds events by category', async () => {
+    expect(await search({ category: 'conference' })).toEqual(['React India']);
+  });
+
+  it('finds events within a date range', async () => {
+    const from = daysFromNow(10).toISOString();
+    const to = daysFromNow(20).toISOString();
+
+    expect(await search({ from, to })).toEqual(['React India']);
+  });
+
+  it('finds events within a price range', async () => {
+    expect(await search({ minPrice: '2000', maxPrice: '4000' })).toEqual(['Coldplay Live', 'IPL Final']);
+  });
+
+  it('combines several filters', async () => {
+    expect(await search({ venue: 'stadium', maxPrice: '3000' })).toEqual(['IPL Final']);
+  });
+
+  it('only returns upcoming events, like the main list', async () => {
+    await createEvent({ name: 'Coldplay 2020', category: 'concert', startsAt: daysFromNow(-100) });
+
+    expect(await search({ name: 'coldplay' })).toEqual(['Coldplay Live']);
+  });
+
+  it('returns every upcoming event when no filters are given', async () => {
+    expect(await search({})).toHaveLength(3);
+  });
+
+  it('rejects an invalid filter value', async () => {
+    const res = await request(app)
+      .get('/api/events/search')
+      .query({ minPrice: 'cheap' })
+      .set('Authorization', `Bearer ${userToken}`);
+
+    expect(res.status).toBe(400);
   });
 });
