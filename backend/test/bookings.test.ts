@@ -142,3 +142,100 @@ describe('POST /api/events/:id/add-seats', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('GET /api/bookings/me', () => {
+  function myBookings(token = userToken) {
+    return request(app).get('/api/bookings/me').set('Authorization', `Bearer ${token}`);
+  }
+
+  it("returns only the logged-in user's bookings, newest first, with event details", async () => {
+    const first = await createEvent({ name: 'First Event' });
+    const second = await createEvent({ name: 'Second Event' });
+    const { token: otherToken } = await createUserWithToken('USER');
+    await book(first.id, { tickets: 1 });
+    await book(second.id, { tickets: 2 });
+    await book(first.id, { tickets: 1 }, otherToken);
+
+    const res = await myBookings();
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+    expect(res.body.map((b: { event: { name: string } }) => b.event.name)).toEqual(['Second Event', 'First Event']);
+    expect(res.body.every((b: { userId: number }) => b.userId === user.id)).toBe(true);
+  });
+
+  it('keeps the total price from booking time even if the ticket price changes later', async () => {
+    const event = await createEvent({ price: 500 });
+    await book(event.id, { tickets: 2 });
+    await request(app).put(`/api/events/${event.id}`).set('Authorization', `Bearer ${adminToken}`).send({ price: 900 });
+
+    const res = await myBookings();
+
+    expect(res.body[0].totalPrice).toBe(1000);
+  });
+
+  it('requires a login token', async () => {
+    const res = await request(app).get('/api/bookings/me');
+
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('POST /api/bookings/:id/cancel', () => {
+  function cancel(bookingId: number, token = userToken) {
+    return request(app).post(`/api/bookings/${bookingId}/cancel`).set('Authorization', `Bearer ${token}`);
+  }
+
+  it('cancels the booking and returns its tickets to the seats available', async () => {
+    const event = await createEvent({ seatsAvailable: 10 });
+    const booking = (await book(event.id, { tickets: 3 })).body;
+
+    const res = await cancel(booking.id);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: booking.id, status: 'CANCELLED', cancelledAt: expect.any(String) });
+    expect(await seatsLeft(event.id)).toBe(10);
+  });
+
+  it('does not let another user cancel the booking', async () => {
+    const event = await createEvent({ seatsAvailable: 10 });
+    const booking = (await book(event.id, { tickets: 3 })).body;
+    const { token: otherToken } = await createUserWithToken('USER');
+
+    const res = await cancel(booking.id, otherToken);
+
+    expect(res.status).toBe(403);
+    expect(await seatsLeft(event.id)).toBe(7);
+  });
+
+  it('cannot cancel the same booking twice', async () => {
+    const event = await createEvent({ seatsAvailable: 10 });
+    const booking = (await book(event.id, { tickets: 3 })).body;
+    await cancel(booking.id);
+
+    const res = await cancel(booking.id);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/already cancelled/i);
+    expect(await seatsLeft(event.id)).toBe(10);
+  });
+
+  it('cannot cancel once the event has started', async () => {
+    const event = await createEvent({ startsAt: daysFromNow(-1), seatsAvailable: 5 });
+    const booking = await prisma.booking.create({
+      data: { userId: user.id, eventId: event.id, tickets: 2, totalPrice: 2000 },
+    });
+
+    const res = await cancel(booking.id);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/already started/i);
+    expect(await seatsLeft(event.id)).toBe(5);
+  });
+
+  it('returns 404 for a booking that does not exist', async () => {
+    const res = await cancel(99999);
+
+    expect(res.status).toBe(404);
+  });
+});
