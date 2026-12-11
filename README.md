@@ -4,7 +4,8 @@ A full-stack app where people can find upcoming events (concerts, conferences, s
 
 Built as a **TDD kata**: the backend was developed test-first, and the commit history shows the Red → Green → Refactor cycle for every feature.
 
-> **Live demo:** _not deployed yet_ <!-- add the link here once deployed -->
+> **Live demo:** https://tickettrail.onrender.com (admin login: `admin@example.com` / `Admin@123`, or register a new user)
+> Hosted on Render's free plan: the first visit after a quiet period can take up to a minute while the server wakes up.
 
 ---
 
