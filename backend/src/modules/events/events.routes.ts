@@ -26,6 +26,13 @@ eventsRouter.get(
   }),
 );
 
+eventsRouter.get(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    res.json(await eventsService.findEventOrThrow(parseId(req.params.id)));
+  }),
+);
+
 eventsRouter.post(
   '/',
   requireAdmin,
