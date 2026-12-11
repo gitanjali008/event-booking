@@ -1,4 +1,4 @@
-import { Booking } from '@prisma/client';
+import { Booking, Event } from '@prisma/client';
 import { prisma } from '../../db/prisma';
 import { AppError } from '../../errors/AppError';
 
@@ -53,5 +53,53 @@ export async function bookTickets(userId: number, eventId: number, tickets: numb
         status: BookingStatus.CONFIRMED,
       },
     });
+  });
+}
+
+export type BookingWithEvent = Booking & { event: Event };
+
+/** The user's own bookings, newest first, each with its event details. */
+export async function listUserBookings(userId: number): Promise<BookingWithEvent[]> {
+  return prisma.booking.findMany({
+    where: { userId },
+    include: { event: true },
+    orderBy: [{ bookedAt: 'desc' }, { id: 'desc' }],
+  });
+}
+
+/**
+ * Cancels a booking: only by the user who made it, only before the event
+ * starts, and only once. The tickets go back to the event's seats.
+ */
+export async function cancelBooking(userId: number, bookingId: number): Promise<Booking> {
+  return prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.findUnique({ where: { id: bookingId }, include: { event: true } });
+    if (!booking) {
+      throw AppError.notFound('Booking not found');
+    }
+    if (booking.userId !== userId) {
+      throw AppError.forbidden('You can only cancel your own bookings');
+    }
+    if (booking.status === BookingStatus.CANCELLED) {
+      throw AppError.badRequest('This booking is already cancelled');
+    }
+    if (booking.event.startsAt <= new Date()) {
+      throw AppError.badRequest('The event has already started, so this booking cannot be cancelled');
+    }
+
+    // Only a CONFIRMED booking is changed, so two cancel requests at once cannot return the seats twice.
+    const { count } = await tx.booking.updateMany({
+      where: { id: bookingId, status: BookingStatus.CONFIRMED },
+      data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
+    });
+    if (count === 0) {
+      throw AppError.badRequest('This booking is already cancelled');
+    }
+    await tx.event.update({
+      where: { id: booking.eventId },
+      data: { seatsAvailable: { increment: booking.tickets } },
+    });
+
+    return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
   });
 }
