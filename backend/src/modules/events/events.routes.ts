@@ -1,8 +1,10 @@
 import { Router } from 'express';
-import { authenticate, requireAdmin } from '../../middleware/auth';
+import { authenticate, currentUserId, requireAdmin } from '../../middleware/auth';
+import { bookTicketsSchema } from '../bookings/bookings.schemas';
+import * as bookingsService from '../bookings/bookings.service';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { parseId } from '../../utils/parseId';
-import { createEventSchema, searchEventsSchema, updateEventSchema } from './events.schemas';
+import { addSeatsSchema, createEventSchema, searchEventsSchema, updateEventSchema } from './events.schemas';
 import * as eventsService from './events.service';
 
 export const eventsRouter = Router();
@@ -48,5 +50,23 @@ eventsRouter.delete(
   asyncHandler(async (req, res) => {
     await eventsService.deleteEvent(parseId(req.params.id));
     res.status(204).send();
+  }),
+);
+
+eventsRouter.post(
+  '/:id/book',
+  asyncHandler(async (req, res) => {
+    const { tickets } = bookTicketsSchema.parse(req.body);
+    const booking = await bookingsService.bookTickets(currentUserId(req), parseId(req.params.id), tickets);
+    res.status(201).json(booking);
+  }),
+);
+
+eventsRouter.post(
+  '/:id/add-seats',
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const { seats } = addSeatsSchema.parse(req.body);
+    res.json(await eventsService.addSeats(parseId(req.params.id), seats));
   }),
 );

@@ -40,6 +40,11 @@ export async function updateEvent(id: number, input: UpdateEventInput): Promise<
   return rejectDuplicateCode(input.code, () => prisma.event.update({ where: { id }, data: input }));
 }
 
+export async function addSeats(id: number, seats: number): Promise<Event> {
+  await findEventOrThrow(id);
+  return prisma.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
+}
+
 export async function deleteEvent(id: number): Promise<void> {
   await findEventOrThrow(id);
   await prisma.event.delete({ where: { id } });
