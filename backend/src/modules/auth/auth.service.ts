@@ -19,6 +19,11 @@ function toPublicUser({ passwordHash: _passwordHash, ...user }: User): PublicUse
   return user;
 }
 
+/** What register and login both return: a fresh token plus the safe user details. */
+function buildAuthResult(user: User): AuthResult {
+  return { token: signToken({ userId: user.id, role: user.role }), user: toPublicUser(user) };
+}
+
 export async function register(input: RegisterInput): Promise<AuthResult> {
   const existing = await prisma.user.findUnique({ where: { email: input.email } });
   if (existing) {
@@ -34,7 +39,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
     },
   });
 
-  return { token: signToken({ userId: user.id, role: user.role }), user: toPublicUser(user) };
+  return buildAuthResult(user);
 }
 
 export async function login(input: LoginInput): Promise<AuthResult> {
@@ -46,5 +51,5 @@ export async function login(input: LoginInput): Promise<AuthResult> {
     throw AppError.unauthorized('Invalid email or password');
   }
 
-  return { token: signToken({ userId: user.id, role: user.role }), user: toPublicUser(user) };
+  return buildAuthResult(user);
 }
