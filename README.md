@@ -236,7 +236,16 @@ Each feature has a `test: … (RED)` commit with failing tests, then a `feat: �
   - An npm peer-dependency conflict between Vite and Vitest versions.
   - A refactor that accidentally made a helper function call itself. The tests caught it immediately, which showed me why having tests before refactoring matters.
 - **Screenshots and docs:** Claude wrote a script that clicked through the running app in a browser to capture the screenshots, generated the test reports, and drafted this README.
-- Every commit where AI was used has a `Co-Authored-By` trailer. The complete, unedited chat history is in the [`prompts/`](prompts/) folder.
+- **Review and submission:** in a second session I asked Claude to review the finished project against the assessment brief, list what was left, and collect the chat history for the `prompts/` folder.
+- Every commit where AI was used has a `Co-Authored-By` trailer.
+
+### Chat history (`prompts/`)
+The complete, unedited Claude Code sessions are in the [`prompts/`](prompts/) folder. They are the original `.jsonl` files that Claude Code saves automatically, copied byte for byte. Each line is one JSON message: user prompts, Claude's replies, and every tool call with its output.
+
+| File | Session |
+|---|---|
+| `f87c5d88-….jsonl` | Main session: understanding the assessment, choosing the stack, building the backend and frontend test-first, screenshots, README |
+| `bb2eab58-….jsonl` | Second session: reviewing the project against the brief, finding unfinished tasks, collecting this chat history |
 
 ### Reflection
 <!-- ✍️ Rewrite this part in your own words before submitting. -->
