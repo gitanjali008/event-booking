@@ -2,7 +2,7 @@ import { User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../db/prisma';
 import { AppError } from '../../errors/AppError';
-import { RegisterInput } from './auth.schemas';
+import { LoginInput, RegisterInput } from './auth.schemas';
 import { signToken } from './token';
 
 const PASSWORD_HASH_ROUNDS = 10;
@@ -33,6 +33,18 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
       passwordHash: await bcrypt.hash(input.password, PASSWORD_HASH_ROUNDS),
     },
   });
+
+  return { token: signToken({ userId: user.id, role: user.role }), user: toPublicUser(user) };
+}
+
+export async function login(input: LoginInput): Promise<AuthResult> {
+  const user = await prisma.user.findUnique({ where: { email: input.email } });
+  const passwordMatches = user !== null && (await bcrypt.compare(input.password, user.passwordHash));
+
+  // Same message for "no such user" and "wrong password", so attackers cannot discover which emails exist.
+  if (!user || !passwordMatches) {
+    throw AppError.unauthorized('Invalid email or password');
+  }
 
   return { token: signToken({ userId: user.id, role: user.role }), user: toPublicUser(user) };
 }
