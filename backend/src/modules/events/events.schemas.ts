@@ -17,3 +17,20 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+const optionalText = z.string().trim().min(1).optional();
+const optionalAmount = z.coerce.number({ invalid_type_error: 'Must be a number' }).nonnegative().optional();
+const optionalDate = z.coerce.date({ invalid_type_error: 'Must be a valid date' }).optional();
+
+/** Query-string filters for GET /api/events/search. Every filter is optional. */
+export const searchEventsSchema = z.object({
+  name: optionalText,
+  venue: optionalText,
+  category: z.enum(EVENT_CATEGORIES).optional(),
+  from: optionalDate,
+  to: optionalDate,
+  minPrice: optionalAmount,
+  maxPrice: optionalAmount,
+});
+
+export type SearchEventsInput = z.infer<typeof searchEventsSchema>;
