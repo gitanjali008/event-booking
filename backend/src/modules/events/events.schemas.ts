@@ -34,3 +34,8 @@ export const searchEventsSchema = z.object({
 });
 
 export type SearchEventsInput = z.infer<typeof searchEventsSchema>;
+
+/** For updates every field is optional: only the fields sent are changed. */
+export const updateEventSchema = createEventSchema.partial();
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
