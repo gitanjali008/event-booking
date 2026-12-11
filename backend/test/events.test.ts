@@ -159,3 +159,92 @@ describe('GET /api/events/search', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('PUT /api/events/:id', () => {
+  it('lets an admin update some of the details', async () => {
+    const event = await createEvent({ name: 'Old name', price: 1000 });
+
+    const res = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'New name', price: 1200 });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: event.id, name: 'New name', price: 1200, venue: event.venue });
+  });
+
+  it('allows keeping the same event code', async () => {
+    const event = await createEvent({ code: 'SAME-1' });
+
+    const res = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ code: 'SAME-1', name: 'Renamed' });
+
+    expect(res.status).toBe(200);
+  });
+
+  it("rejects changing the code to another event's code", async () => {
+    await createEvent({ code: 'TAKEN-1' });
+    const event = await createEvent({ code: 'MINE-1' });
+
+    const res = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ code: 'TAKEN-1' });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/event code .*already exists/i);
+  });
+
+  it('returns 404 for an event that does not exist', async () => {
+    const res = await request(app).put('/api/events/99999').set('Authorization', `Bearer ${adminToken}`).send({ name: 'X' });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('rejects invalid values', async () => {
+    const event = await createEvent();
+
+    const res = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seatsAvailable: -10 });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('does not let a normal user update events', async () => {
+    const event = await createEvent();
+
+    const res = await request(app).put(`/api/events/${event.id}`).set('Authorization', `Bearer ${userToken}`).send({ name: 'X' });
+
+    expect(res.status).toBe(403);
+  });
+});
+
+describe('DELETE /api/events/:id', () => {
+  it('lets an admin delete an event', async () => {
+    const event = await createEvent();
+
+    const res = await request(app).delete(`/api/events/${event.id}`).set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(204);
+    const list = await request(app).get('/api/events').set('Authorization', `Bearer ${adminToken}`);
+    expect(list.body).toHaveLength(0);
+  });
+
+  it('returns 404 for an event that does not exist', async () => {
+    const res = await request(app).delete('/api/events/99999').set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(404);
+  });
+
+  it('does not let a normal user delete events', async () => {
+    const event = await createEvent();
+
+    const res = await request(app).delete(`/api/events/${event.id}`).set('Authorization', `Bearer ${userToken}`);
+
+    expect(res.status).toBe(403);
+  });
+});
