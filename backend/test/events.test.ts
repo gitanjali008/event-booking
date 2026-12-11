@@ -160,6 +160,29 @@ describe('GET /api/events/search', () => {
   });
 });
 
+describe('GET /api/events/:id', () => {
+  it('returns one event by id', async () => {
+    const event = await createEvent({ name: 'Single Event' });
+
+    const res = await request(app).get(`/api/events/${event.id}`).set('Authorization', `Bearer ${userToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: event.id, name: 'Single Event' });
+  });
+
+  it('returns 404 for an event that does not exist', async () => {
+    const res = await request(app).get('/api/events/99999').set('Authorization', `Bearer ${userToken}`);
+
+    expect(res.status).toBe(404);
+  });
+
+  it('rejects an id that is not a number', async () => {
+    const res = await request(app).get('/api/events/abc').set('Authorization', `Bearer ${userToken}`);
+
+    expect(res.status).toBe(400);
+  });
+});
+
 describe('PUT /api/events/:id', () => {
   it('lets an admin update some of the details', async () => {
     const event = await createEvent({ name: 'Old name', price: 1000 });
