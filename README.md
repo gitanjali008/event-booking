@@ -14,6 +14,7 @@ Built as a **TDD kata**: the backend was developed test-first, and the commit hi
 - [Tech stack](#tech-stack)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
+- [Deployment](#deployment)
 - [API reference](#api-reference)
 - [Business rules](#business-rules)
 - [Testing](#testing)
@@ -84,6 +85,7 @@ event-booking/
 │   ├── screenshots/
 │   └── test-report/               # saved test output and coverage
 ├── prompts/                       # full AI chat history (see "My AI Usage")
+├── render.yaml                    # one-click deployment on Render
 └── .github/workflows/ci.yml
 ```
 
@@ -135,6 +137,18 @@ The admin credentials come from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.
 | `CLIENT_URL` | Frontend origin allowed by CORS |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin account created by the seed script |
 
+## Deployment
+
+The app deploys as **one web service on [Render](https://render.com)** (free plan). In production, the Express API also serves the built React app (`FRONTEND_DIST`), so there is one URL and no CORS setup. Any path that is not under `/api` returns the React page, so refreshing on `/my-bookings` works.
+
+All settings are in [`render.yaml`](render.yaml):
+
+1. Sign in to Render with GitHub.
+2. **New → Blueprint**, pick this repository, then **Apply**.
+3. Render builds both apps, creates the SQLite database, seeds the admin and sample events, and starts the server. `JWT_SECRET` is generated automatically.
+
+**Limits of the free plan:** the service sleeps after about 15 minutes without visits, so the first request can take up to a minute. There is no persistent disk, so the database is rebuilt from the seed data on every restart, and any bookings made in the demo disappear. For a real deployment I would use PostgreSQL (a one-line `provider` change in `schema.prisma`).
+
 ## API reference
 
 All endpoints except register and login need an `Authorization: Bearer <token>` header. Errors always come back as `{ "error": "message" }`.
@@ -175,18 +189,18 @@ Each rule is enforced on the backend and covered by tests in `backend/test/`:
 ## Testing
 
 ```bash
-cd backend  && npm test              # 70 API tests
+cd backend  && npm test              # 75 API tests
 cd backend  && npm run test:coverage # with coverage report
 cd frontend && npm test              # 10 UI tests
 ```
 
-- **Backend:** 70 tests across auth, events and bookings. They make real HTTP requests to the app (Supertest) against a separate SQLite test database (`prisma/test.db`), which is emptied before each test. **Coverage: ~97.5% of statements, 100% of functions.**
+- **Backend:** 75 tests across auth, events, bookings and serving the frontend. They make real HTTP requests to the app (Supertest) against a separate SQLite test database (`prisma/test.db`), which is emptied before each test. **Coverage: ~97.6% of statements, 100% of functions.**
 - **Frontend:** 10 tests for the booking and cancel rules and the `BookingControl` component (sold out, already started, too many tickets).
 
 The full output, including the coverage table, is saved in [`docs/test-report/`](docs/test-report/).
 
 ```
-Backend   Test Files 4 passed (4)   Tests 70 passed (70)
+Backend   Test Files 5 passed (5)   Tests 75 passed (75)
 Frontend  Test Files 2 passed (2)   Tests 10 passed (10)
 ```
 
@@ -236,7 +250,7 @@ Each feature has a `test: … (RED)` commit with failing tests, then a `feat: �
   - An npm peer-dependency conflict between Vite and Vitest versions.
   - A refactor that accidentally made a helper function call itself. The tests caught it immediately, which showed me why having tests before refactoring matters.
 - **Screenshots and docs:** Claude wrote a script that clicked through the running app in a browser to capture the screenshots, generated the test reports, and drafted this README.
-- **Review and submission:** in a second session I asked Claude to review the finished project against the assessment brief, list what was left, and collect the chat history for the `prompts/` folder.
+- **Review and submission:** in a second session I asked Claude to review the finished project against the assessment brief, list what was left, and collect the chat history for the `prompts/` folder. In the same session it set up the deployment test-first: tests for serving the React build from the API (RED), the implementation (GREEN), and the `render.yaml` file.
 - Every commit where AI was used has a `Co-Authored-By` trailer.
 
 ### Chat history (`prompts/`)
@@ -245,8 +259,11 @@ The complete, unedited Claude Code sessions are in the [`prompts/`](prompts/) fo
 | File | Session |
 |---|---|
 | `f87c5d88-….jsonl` | Main session: understanding the assessment, choosing the stack, building the backend and frontend test-first, screenshots, README |
-| `bb2eab58-….jsonl` | Second session: reviewing the project against the brief, finding unfinished tasks, collecting this chat history |
+| `bb2eab58-….jsonl` | Second session: reviewing the project against the brief, finding unfinished tasks, collecting this chat history, pushing to GitHub, deployment setup |
 
 ### Reflection
-<!-- ✍️ Rewrite this part in your own words before submitting. -->
-Using an AI agent made me much faster, but it also changed what I needed to focus on. Instead of typing code, my job was to understand each step well enough to judge it: why tests come first, why booking needs a transaction, why the database's unique index is a better guard than checking in code first. The red-green rhythm also kept the AI honest. A change was only "done" when the tests said so, and a broken refactor was caught within seconds. My main lesson is that AI makes writing code cheap, so the value moves to asking the right questions, checking the output, and being able to explain every decision. I made sure I can do that for this project.
+My background is mainly Java, so building a Node.js and React project in a short time would have been very hard for me alone. With Claude Code I could build a complete, tested app in one day. The AI did most of the typing, but I had to decide things and check them: which stack to use, whether each step was correct, and whether I could explain it. I asked it to explain things in simple English, and I made it go step by step so I understood each part before moving on.
+
+What helped most was combining AI with TDD. Every feature started with failing tests, so "done" did not mean "the AI says it works". It meant the tests pass. This mattered more than I expected. In one refactor, a helper function accidentally called itself, and the tests caught it right away. The AI also got stuck sometimes: Prisma would not reset the test database, and some package versions conflicted. In those cases we had to look at the real error and find another way. So AI was fast, but not always right, and the tests and my own checks were the safety net.
+
+The AI also helped me review my work at the end. When we compared the project with the assessment brief, we found the `prompts/` folder was still missing, even though the README already mentioned it. My main lesson is that AI makes writing code cheap, so my value is in asking the right questions, checking the output, and understanding every decision, like why booking uses a transaction or why the database's unique index guards the event code. I can explain each part of this project, and I would use AI the same way in a real team.

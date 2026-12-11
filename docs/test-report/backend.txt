@@ -1,88 +1,97 @@
+
  RUN  v3.2.7 ./backend
       Coverage enabled with v8
- ✓ test/bookings.test.ts > POST /api/events/:id/book > books tickets, stores the booking and reduces the seats available 139ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > allows booking every remaining seat 57ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects zero tickets and leaves the seats unchanged 42ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects negative tickets and leaves the seats unchanged 36ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects a fraction of a ticket and leaves the seats unchanged 39ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects text instead of a number and leaves the seats unchanged 38ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects no ticket count and leaves the seats unchanged 34ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects more tickets than the seats available and leaves the seats unchanged 37ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects booking an event that has already started 40ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > returns 404 for an event that does not exist 31ms
- ✓ test/bookings.test.ts > POST /api/events/:id/book > requires a login token 31ms
- ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > lets an admin add seats to an event 45ms
- ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > rejects { seats: +0 } 36ms
- ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > rejects { seats: -5 } 36ms
- ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > rejects { seats: 2.5 } 35ms
- ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > rejects {} 36ms
- ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > does not let a normal user add seats 38ms
- ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > returns 404 for an event that does not exist 28ms
- ✓ test/bookings.test.ts > GET /api/bookings/me > returns only the logged-in user's bookings, newest first, with event details 90ms
- ✓ test/bookings.test.ts > GET /api/bookings/me > keeps the total price from booking time even if the ticket price changes later 76ms
- ✓ test/bookings.test.ts > GET /api/bookings/me > requires a login token 36ms
- ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > cancels the booking and returns its tickets to the seats available 62ms
- ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > does not let another user cancel the booking 61ms
- ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > cannot cancel the same booking twice 81ms
- ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > cannot cancel once the event has started 53ms
- ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > returns 404 for a booking that does not exist 36ms
- ✓ test/events.test.ts > POST /api/events > lets an admin create an event 122ms
- ✓ test/events.test.ts > POST /api/events > requires a login token 32ms
- ✓ test/events.test.ts > POST /api/events > rejects an invalid token 22ms
- ✓ test/events.test.ts > POST /api/events > does not let a normal user create events 23ms
- ✓ test/events.test.ts > POST /api/events > rejects a duplicate event code with a clear error 102ms
- ✓ test/events.test.ts > POST /api/events > rejects an unknown category 36ms
- ✓ test/events.test.ts > POST /api/events > rejects a negative price 23ms
+
+ ✓ test/events.test.ts > POST /api/events > lets an admin create an event 116ms
+ ✓ test/events.test.ts > POST /api/events > requires a login token 33ms
+ ✓ test/events.test.ts > POST /api/events > rejects an invalid token 26ms
+ ✓ test/events.test.ts > POST /api/events > does not let a normal user create events 27ms
+ ✓ test/events.test.ts > POST /api/events > rejects a duplicate event code with a clear error 105ms
+ ✓ test/events.test.ts > POST /api/events > rejects an unknown category 33ms
+ ✓ test/events.test.ts > POST /api/events > rejects a negative price 27ms
  ✓ test/events.test.ts > POST /api/events > rejects negative seats 26ms
- ✓ test/events.test.ts > POST /api/events > rejects fractional seats 22ms
- ✓ test/events.test.ts > POST /api/events > rejects a missing name 24ms
- ✓ test/events.test.ts > POST /api/events > rejects an invalid date 24ms
+ ✓ test/events.test.ts > POST /api/events > rejects fractional seats 26ms
+ ✓ test/events.test.ts > POST /api/events > rejects a missing name 26ms
+ ✓ test/events.test.ts > POST /api/events > rejects an invalid date 23ms
  ✓ test/events.test.ts > POST /api/events > rejects a date in the past 24ms
- ✓ test/events.test.ts > GET /api/events > lists only upcoming events, soonest first 46ms
- ✓ test/events.test.ts > GET /api/events > requires a login token 26ms
- ✓ test/events.test.ts > GET /api/events/search > finds events by part of the name, ignoring case 47ms
- ✓ test/events.test.ts > GET /api/events/search > finds events by venue 51ms
- ✓ test/events.test.ts > GET /api/events/search > finds events by category 44ms
- ✓ test/events.test.ts > GET /api/events/search > finds events within a date range 44ms
- ✓ test/events.test.ts > GET /api/events/search > finds events within a price range 45ms
- ✓ test/events.test.ts > GET /api/events/search > combines several filters 45ms
- ✓ test/events.test.ts > GET /api/events/search > only returns upcoming events, like the main list 51ms
- ✓ test/events.test.ts > GET /api/events/search > returns every upcoming event when no filters are given 48ms
- ✓ test/events.test.ts > GET /api/events/search > rejects an invalid filter value 46ms
- ✓ test/events.test.ts > GET /api/events/:id > returns one event by id 36ms
- ✓ test/events.test.ts > GET /api/events/:id > returns 404 for an event that does not exist 28ms
- ✓ test/events.test.ts > GET /api/events/:id > rejects an id that is not a number 21ms
- ✓ test/events.test.ts > PUT /api/events/:id > lets an admin update some of the details 65ms
- ✓ test/events.test.ts > PUT /api/events/:id > allows keeping the same event code 54ms
- ✓ test/events.test.ts > PUT /api/events/:id > rejects changing the code to another event's code 45ms
+ ✓ test/events.test.ts > GET /api/events > lists only upcoming events, soonest first 43ms
+ ✓ test/events.test.ts > GET /api/events > requires a login token 28ms
+ ✓ test/events.test.ts > GET /api/events/search > finds events by part of the name, ignoring case 44ms
+ ✓ test/events.test.ts > GET /api/events/search > finds events by venue 46ms
+ ✓ test/events.test.ts > GET /api/events/search > finds events by category 48ms
+ ✓ test/events.test.ts > GET /api/events/search > finds events within a date range 48ms
+ ✓ test/events.test.ts > GET /api/events/search > finds events within a price range 47ms
+ ✓ test/events.test.ts > GET /api/events/search > combines several filters 47ms
+ ✓ test/events.test.ts > GET /api/events/search > only returns upcoming events, like the main list 53ms
+ ✓ test/events.test.ts > GET /api/events/search > returns every upcoming event when no filters are given 53ms
+ ✓ test/events.test.ts > GET /api/events/search > rejects an invalid filter value 48ms
+ ✓ test/events.test.ts > GET /api/events/:id > returns one event by id 35ms
+ ✓ test/events.test.ts > GET /api/events/:id > returns 404 for an event that does not exist 29ms
+ ✓ test/events.test.ts > GET /api/events/:id > rejects an id that is not a number 22ms
+ ✓ test/events.test.ts > PUT /api/events/:id > lets an admin update some of the details 43ms
+ ✓ test/events.test.ts > PUT /api/events/:id > allows keeping the same event code 40ms
+ ✓ test/events.test.ts > PUT /api/events/:id > rejects changing the code to another event's code 42ms
  ✓ test/events.test.ts > PUT /api/events/:id > returns 404 for an event that does not exist 30ms
- ✓ test/events.test.ts > PUT /api/events/:id > rejects invalid values 30ms
+ ✓ test/events.test.ts > PUT /api/events/:id > rejects invalid values 28ms
  ✓ test/events.test.ts > PUT /api/events/:id > does not let a normal user update events 33ms
- ✓ test/events.test.ts > DELETE /api/events/:id > lets an admin delete an event 48ms
- ✓ test/events.test.ts > DELETE /api/events/:id > returns 404 for an event that does not exist 25ms
- ✓ test/events.test.ts > DELETE /api/events/:id > does not let a normal user delete events 32ms
- ✓ test/auth.test.ts > POST /api/auth/register > creates a user and returns a token without the password 257ms
- ✓ test/auth.test.ts > POST /api/auth/register > rejects an email that is already registered 164ms
- ✓ test/auth.test.ts > POST /api/auth/register > rejects invalid input with a clear error 12ms
- ✓ test/auth.test.ts > POST /api/auth/register > never lets a user register themselves as an admin 151ms
- ✓ test/auth.test.ts > POST /api/auth/login > returns a token for the correct email and password 292ms
- ✓ test/auth.test.ts > POST /api/auth/login > ignores letter case and spaces in the email 284ms
- ✓ test/auth.test.ts > POST /api/auth/login > rejects a wrong password 286ms
- ✓ test/auth.test.ts > POST /api/auth/login > rejects an unknown email with the same message (does not reveal which accounts exist) 192ms
- ✓ test/health.test.ts > GET /api/health > reports that the API is running 47ms
- Test Files  4 passed (4)
-      Tests  70 passed (70)
-   Start at  13:38:24
-   Duration  15.10s (transform 261ms, setup 0ms, collect 3.43s, tests 4.39s, environment 1ms, prepare 909ms)
+ ✓ test/events.test.ts > DELETE /api/events/:id > lets an admin delete an event 46ms
+ ✓ test/events.test.ts > DELETE /api/events/:id > returns 404 for an event that does not exist 23ms
+ ✓ test/events.test.ts > DELETE /api/events/:id > does not let a normal user delete events 31ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > books tickets, stores the booking and reduces the seats available 156ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > allows booking every remaining seat 59ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects zero tickets and leaves the seats unchanged 43ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects negative tickets and leaves the seats unchanged 40ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects a fraction of a ticket and leaves the seats unchanged 45ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects text instead of a number and leaves the seats unchanged 40ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects no ticket count and leaves the seats unchanged 37ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects more tickets than the seats available and leaves the seats unchanged 39ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > rejects booking an event that has already started 44ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > returns 404 for an event that does not exist 32ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/book > requires a login token 34ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > lets an admin add seats to an event 45ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > rejects { seats: +0 } 44ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > rejects { seats: -5 } 49ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > rejects { seats: 2.5 } 44ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > rejects {} 36ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > does not let a normal user add seats 36ms
+ ✓ test/bookings.test.ts > POST /api/events/:id/add-seats > returns 404 for an event that does not exist 30ms
+ ✓ test/bookings.test.ts > GET /api/bookings/me > returns only the logged-in user's bookings, newest first, with event details 92ms
+ ✓ test/bookings.test.ts > GET /api/bookings/me > keeps the total price from booking time even if the ticket price changes later 71ms
+ ✓ test/bookings.test.ts > GET /api/bookings/me > requires a login token 35ms
+ ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > cancels the booking and returns its tickets to the seats available 59ms
+ ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > does not let another user cancel the booking 66ms
+ ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > cannot cancel the same booking twice 76ms
+ ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > cannot cancel once the event has started 49ms
+ ✓ test/bookings.test.ts > POST /api/bookings/:id/cancel > returns 404 for a booking that does not exist 32ms
+ ✓ test/auth.test.ts > POST /api/auth/register > creates a user and returns a token without the password 245ms
+ ✓ test/auth.test.ts > POST /api/auth/register > rejects an email that is already registered 167ms
+ ✓ test/auth.test.ts > POST /api/auth/register > rejects invalid input with a clear error 15ms
+ ✓ test/auth.test.ts > POST /api/auth/register > never lets a user register themselves as an admin 148ms
+ ✓ test/auth.test.ts > POST /api/auth/login > returns a token for the correct email and password 294ms
+ ✓ test/auth.test.ts > POST /api/auth/login > ignores letter case and spaces in the email 277ms
+ ✓ test/auth.test.ts > POST /api/auth/login > rejects a wrong password 305ms
+ ✓ test/auth.test.ts > POST /api/auth/login > rejects an unknown email with the same message (does not reveal which accounts exist) 164ms
+ ✓ test/frontend.test.ts > serving the frontend > serves index.html at the root 55ms
+ ✓ test/frontend.test.ts > serving the frontend > serves built asset files 12ms
+ ✓ test/frontend.test.ts > serving the frontend > serves index.html for app routes so a page refresh works 10ms
+ ✓ test/frontend.test.ts > serving the frontend > still answers unknown API routes with a JSON 404, not the app page 9ms
+ ✓ test/frontend.test.ts > serving the frontend > does not serve the frontend when no folder is configured 5ms
+ ✓ test/health.test.ts > GET /api/health > reports that the API is running 49ms
+
+ Test Files  5 passed (5)
+      Tests  75 passed (75)
+   Start at  14:21:30
+   Duration  16.00s (transform 271ms, setup 0ms, collect 4.21s, tests 4.51s, environment 1ms, prepare 1.03s)
+
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   97.55 |    92.56 |     100 |   97.55 |                   
+All files          |   97.61 |       92 |     100 |   97.61 |                   
  src               |     100 |      100 |     100 |     100 |                   
   app.ts           |     100 |      100 |     100 |     100 |                   
- src/config        |   86.66 |    33.33 |     100 |   86.66 |                   
-  env.ts           |   86.66 |    33.33 |     100 |   86.66 | 9-10              
+ src/config        |   88.23 |       25 |     100 |   88.23 |                   
+  env.ts           |   88.23 |       25 |     100 |   88.23 | 10-11             
  src/db            |     100 |      100 |     100 |     100 |                   
   prisma.ts        |     100 |      100 |     100 |     100 |                   
  src/errors        |     100 |      100 |     100 |     100 |                   

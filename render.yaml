@@ -1,0 +1,29 @@
+# Render Blueprint: deploys the whole app (API + React build) as one free web service.
+# On Render: New > Blueprint > pick this repository > Apply.
+services:
+  - type: web
+    name: tickettrail
+    runtime: node
+    plan: free
+    # Build the React app first, then the API. --include=dev is needed because
+    # the build tools (vite, typescript, prisma, tsx) are dev dependencies.
+    buildCommand: >-
+      cd frontend && npm ci --include=dev && npm run build &&
+      cd ../backend && npm ci --include=dev && npx prisma generate && npm run build
+    # Create the SQLite tables and the demo data, then start the server.
+    # The free plan has no persistent disk, so the database is rebuilt on each restart.
+    startCommand: cd backend && npx prisma db push --skip-generate && npm run db:seed && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        value: file:./prod.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_DIST
+        value: ../frontend/dist
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: ADMIN_PASSWORD
+        value: Admin@123
